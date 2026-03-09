@@ -127,7 +127,7 @@ To write a GitHub PR summary directly into the current Actions job:
 
 ```kotlin
 plugins {
-    id("org.kairowan.kinspector")
+    id("io.github.kariowan.kinspector")
 }
 
 kInspector {
@@ -347,6 +347,34 @@ reporting:
     issueSortStrategy: severity
 ```
 
+## Distribution
+
+KInspector is prepared for two release channels:
+
+- JitPack for the publishable JVM modules such as `core`, `scanner`, and `rules`
+- Gradle Plugin Portal for the Gradle plugin id `io.github.kariowan.kinspector`
+
+After pushing a release tag such as `v0.1.0`, JitPack consumers can use:
+
+```kotlin
+repositories {
+    maven("https://jitpack.io")
+}
+
+dependencies {
+    implementation("com.github.kariowan.kinspector:core:v0.1.0")
+    implementation("com.github.kariowan.kinspector:rules:v0.1.0")
+}
+```
+
+The Gradle plugin is configured for publication with:
+
+- plugin id: `io.github.kariowan.kinspector`
+- website: `https://github.com/kariowan/kinspector`
+- VCS URL: `https://github.com/kariowan/kinspector.git`
+
+Until the plugin is published to the Gradle Plugin Portal, local and composite-build usage remain the reliable integration path inside this repository.
+
 ### SARIF
 
 Use the SARIF renderer when you want GitHub code scanning ingestion:
@@ -411,7 +439,7 @@ The detailed MVP breakdown lives in [docs/mvp.md](./docs/mvp.md).
 - Add SARIF quality gates and GitHub Action templates
 - Add detekt bridge support for deeper Kotlin and coroutine analysis
 - Add configuration file generated docs and migration guides
-- Publish the Gradle plugin and standalone binaries
+- Publish tagged releases to JitPack, the Gradle Plugin Portal, and standalone binaries
 
 ## Contributing
 

@@ -127,7 +127,7 @@ KInspector
 
 ```kotlin
 plugins {
-    id("org.kairowan.kinspector")
+    id("io.github.kariowan.kinspector")
 }
 
 kInspector {
@@ -353,6 +353,34 @@ reporting:
     issueSortStrategy: severity
 ```
 
+## 发布与依赖
+
+KInspector 当前准备了两条发布链路：
+
+- `core`、`scanner`、`rules` 等 JVM 模块通过 JitPack 分发
+- Gradle plugin 通过 Gradle Plugin Portal 分发，插件 ID 为 `io.github.kariowan.kinspector`
+
+当你推送诸如 `v0.1.0` 这样的 release tag 后，JitPack 侧可以这样依赖：
+
+```kotlin
+repositories {
+    maven("https://jitpack.io")
+}
+
+dependencies {
+    implementation("com.github.kariowan.kinspector:core:v0.1.0")
+    implementation("com.github.kariowan.kinspector:rules:v0.1.0")
+}
+```
+
+Gradle plugin 这边已经配置好以下发布元数据：
+
+- plugin id: `io.github.kariowan.kinspector`
+- website: `https://github.com/kariowan/kinspector`
+- VCS URL: `https://github.com/kariowan/kinspector.git`
+
+在真正发布到 Gradle Plugin Portal 之前，仓库内仍然建议优先通过本地构建或 composite build 方式接入插件。
+
 ### SARIF
 
 当你需要接入 GitHub code scanning 时，使用 SARIF 渲染器：
@@ -417,7 +445,7 @@ MVP 暂时不做：
 - 增加 SARIF quality gate 与 GitHub Actions 模板
 - 增加 detekt bridge，做更深入的 Kotlin / coroutine 分析
 - 增加配置文件文档生成和迁移指南
-- 发布 Gradle plugin 与独立二进制分发
+- 发布带 tag 的 JitPack、Gradle Plugin Portal 版本以及独立二进制分发
 
 ## 贡献
 

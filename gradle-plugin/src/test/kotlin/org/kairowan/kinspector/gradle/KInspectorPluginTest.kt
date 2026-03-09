@@ -468,7 +468,7 @@ kInspector {
     ): String {
         return """
 plugins {
-    id("org.kairowan.kinspector")
+    id("io.github.kariowan.kinspector")
 }
 
 kInspector {
