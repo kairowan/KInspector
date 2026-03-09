@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kairowan.org/schema/kinspector-config.schema.json",
+  "title": "KInspector Config",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "rules": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "severity": {
+            "type": "string",
+            "enum": ["INFO", "WARNING", "ERROR", "info", "warning", "error"]
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": {
+              "type": ["string", "number", "boolean"]
+            }
+          }
+        }
+      }
+    },
+    "architecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allowedDependencies": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "moduleLayerOverrides": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "moduleOwners": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "packageOwners": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "ownerAllowlist": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "moduleAllowlist": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "dependencyRules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "from": {
+                "$ref": "#/$defs/architectureSelector"
+              },
+              "allow": {
+                "$ref": "#/$defs/architectureSelector"
+              },
+              "deny": {
+                "$ref": "#/$defs/architectureSelector"
+              }
+            },
+            "required": ["from"],
+            "anyOf": [
+              { "required": ["allow"] },
+              { "required": ["deny"] }
+            ]
+          }
+        }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "failOnError": { "type": "boolean" },
+        "failOnNewError": { "type": "boolean" },
+        "failOnUnownedModule": { "type": "boolean" },
+        "failOnOwnerDrift": { "type": "boolean" },
+        "failOnOwnerDriftStatuses": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "NEWLY_OWNED",
+              "RESOLVED_UNOWNED",
+              "OWNER_CHANGED",
+              "BECAME_UNOWNED",
+              "NEWLY_UNOWNED",
+              "STILL_UNOWNED",
+              "REMOVED",
+              "newly_owned",
+              "resolved_unowned",
+              "owner_changed",
+              "became_unowned",
+              "newly_unowned",
+              "still_unowned",
+              "removed"
+            ]
+          }
+        }
+      }
+    },
+    "reporting": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "locale": {
+          "type": "string",
+          "enum": ["EN", "en", "ZH_CN", "zh_cn", "ZH-CN", "zh-cn", "ZH", "zh"]
+        },
+        "prComment": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": ["FULL", "COMPACT", "full", "compact"]
+            },
+            "maxItems": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "overflowStrategy": {
+              "type": "string",
+              "enum": ["COLLAPSE", "TRUNCATE", "collapse", "truncate"]
+            },
+            "issueSortStrategy": {
+              "type": "string",
+              "enum": ["DEFAULT", "SEVERITY", "default", "severity"]
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "architectureSelector": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "modules": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "layers": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "owners": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        }
+      },
+      "anyOf": [
+        { "required": ["modules"] },
+        { "required": ["layers"] },
+        { "required": ["owners"] }
+      ]
+    }
+  }
+}

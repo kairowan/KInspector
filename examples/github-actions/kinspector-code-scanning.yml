@@ -1,0 +1,100 @@
+name: KInspector Code Scanning
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+  security-events: write
+
+jobs:
+  kinspector:
+    runs-on: ubuntu-latest
+    env:
+      KINSPECTOR_SARIF_CATEGORY: architecture-health
+      KINSPECTOR_FAIL_ON_UNOWNED: "false"
+      KINSPECTOR_FAIL_ON_OWNER_DRIFT: "false"
+      KINSPECTOR_FAIL_ON_OWNER_DRIFT_STATUSES: ""
+      KINSPECTOR_PR_COMMENT_MAX_ITEMS: "10"
+      KINSPECTOR_PR_COMMENT_OVERFLOW: "collapse"
+      KINSPECTOR_PR_COMMENT_SORT: "severity"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Run KInspector
+        shell: bash
+        run: |
+          set -euo pipefail
+          args="--project . --formats markdown,sarif --pr-comment-file build/reports/kinspector/kinspector-pr-comment.md --pr-comment-mode compact --pr-comment-max-items ${KINSPECTOR_PR_COMMENT_MAX_ITEMS} --pr-comment-overflow ${KINSPECTOR_PR_COMMENT_OVERFLOW} --pr-comment-sort ${KINSPECTOR_PR_COMMENT_SORT} --write-github-step-summary --emit-github-annotations --sarif-category ${KINSPECTOR_SARIF_CATEGORY}"
+          if [[ -f kinspector-baseline.json ]]; then
+            args="${args} --baseline kinspector-baseline.json --diff-only"
+          fi
+          if [[ "${KINSPECTOR_FAIL_ON_UNOWNED}" == "true" ]]; then
+            args="${args} --fail-on-unowned-module"
+          fi
+          if [[ "${KINSPECTOR_FAIL_ON_OWNER_DRIFT}" == "true" ]]; then
+            args="${args} --fail-on-owner-drift"
+          fi
+          if [[ -n "${KINSPECTOR_FAIL_ON_OWNER_DRIFT_STATUSES}" ]]; then
+            args="${args} --fail-on-owner-drift-statuses ${KINSPECTOR_FAIL_ON_OWNER_DRIFT_STATUSES}"
+          fi
+          ./gradlew :cli:run --args="${args}"
+
+      - name: Upsert PR comment
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require("fs");
+            const marker = "<!-- kinspector-report -->";
+            const commentPath = "build/reports/kinspector/kinspector-pr-comment.md";
+            if (!fs.existsSync(commentPath)) {
+              core.setFailed(`Missing PR comment file: ${commentPath}`);
+              return;
+            }
+
+            const body = `${marker}\n${fs.readFileSync(commentPath, "utf8")}`;
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner,
+              repo,
+              issue_number,
+              per_page: 100,
+            });
+            const existing = comments.find(comment => comment.body && comment.body.includes(marker));
+
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner,
+                repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner,
+                repo,
+                issue_number,
+                body,
+              });
+            }
+
+      - name: Upload SARIF
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: build/reports/kinspector/kinspector-report.sarif
+          category: ${{ env.KINSPECTOR_SARIF_CATEGORY }}

@@ -1,0 +1,44 @@
+rules:
+  architecture.boundary:
+    severity: error
+  kotlin.coroutines.antipattern:
+    enabled: true
+    params:
+      allowTestScopes: false
+architecture:
+  moduleOwners:
+    :app: shell
+  packageOwners:
+    com.example.feature: feature-team
+  ownerAllowlist:
+    shell:
+      - feature-team
+  moduleAllowlist:
+    :app:
+      - :feature:feed
+  allowedDependencies:
+    feature:
+      - domain
+      - core
+  moduleLayerOverrides:
+    :platform:network: data
+  dependencyRules:
+    - name: shell-boundary
+      from:
+        modules:
+          - :app
+      allow:
+        owners:
+          - feature-team
+          - platform
+gates:
+  failOnError: true
+  failOnOwnerDriftStatuses:
+    - became_unowned
+reporting:
+  locale: zh-cn
+  prComment:
+    mode: compact
+    maxItems: 10
+    overflowStrategy: truncate
+    issueSortStrategy: severity

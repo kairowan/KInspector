@@ -1,0 +1,17 @@
+rules:
+  architecture.boundary:
+    severity: critical
+    extra: true
+architecture:
+  dependencyRules:
+    - from:
+        nothing:
+          - :app
+gates:
+  failOnOwnerDriftStatuses:
+    - broken
+reporting:
+  locale: jp
+  prComment:
+    maxItems: 0
+unknownRoot: value

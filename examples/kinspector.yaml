@@ -1,0 +1,44 @@
+rules:
+  architecture.boundary:
+    severity: error
+  gradle.missing-plugin:
+    enabled: false
+  kotlin.coroutines.antipattern:
+    params:
+      allowTestScopes: false
+architecture:
+  moduleOwners:
+    :app: shell
+  packageOwners:
+    com.example.feature: feature-team
+    com.example.domain: feature-team
+    com.example.data: feature-team
+    com.example.core: platform
+  ownerAllowlist:
+    shell:
+      - feature-team
+    feature-team:
+      - platform
+  dependencyRules:
+    - name: feature-boundary
+      from:
+        modules:
+          - :feature:*
+      allow:
+        layers:
+          - domain
+          - core
+  moduleAllowlist:
+    :app:
+      - :feature:feed
+gates:
+  failOnUnownedModule: true
+  failOnOwnerDriftStatuses:
+    - became_unowned
+reporting:
+  locale: en
+  prComment:
+    mode: compact
+    maxItems: 10
+    overflowStrategy: collapse
+    issueSortStrategy: severity

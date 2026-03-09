@@ -1,0 +1,52 @@
+{
+  "rules": {
+    "architecture.boundary": {
+      "severity": "ERROR"
+    },
+    "gradle.missing-plugin": {
+      "enabled": false
+    }
+  },
+  "architecture": {
+    "moduleOwners": {
+      ":app": "shell"
+    },
+    "packageOwners": {
+      "com.example.feature": "feature-team",
+      "com.example.domain": "feature-team",
+      "com.example.data": "feature-team",
+      "com.example.core": "platform"
+    },
+    "ownerAllowlist": {
+      "shell": ["feature-team"],
+      "feature-team": ["platform"]
+    },
+    "dependencyRules": [
+      {
+        "name": "feature-boundary",
+        "from": {
+          "modules": [":feature:*"]
+        },
+        "allow": {
+          "layers": ["domain", "core"]
+        }
+      }
+    ],
+    "moduleAllowlist": {
+      ":app": [":feature:feed"]
+    }
+  },
+  "gates": {
+    "failOnUnownedModule": true,
+    "failOnOwnerDriftStatuses": ["BECAME_UNOWNED"]
+  },
+  "reporting": {
+    "locale": "EN",
+    "prComment": {
+      "mode": "COMPACT",
+      "maxItems": 10,
+      "overflowStrategy": "COLLAPSE",
+      "issueSortStrategy": "SEVERITY"
+    }
+  }
+}
